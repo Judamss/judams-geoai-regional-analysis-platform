@@ -29,7 +29,7 @@ try:
 except Exception as e:
     st.error(f"Erreur de connexion Earth Engine: {e}")
 
-client = Groq(api_key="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")
+client = Groq(api_key="Enter your API key")
 
 st.set_page_config(page_title="GeoAI Regional Analytics", page_icon="🌍", layout="wide")
 st.title("🌍 Plateforme d'Analyse Régionale GeoAI")
