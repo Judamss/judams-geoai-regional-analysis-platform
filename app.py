@@ -16,7 +16,20 @@ try:
 except Exception as e:
     st.error(f"Earth Engine connection error: {e}")
 
-client = Groq(api_key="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")
+# Load Groq API key from environment or Streamlit secrets; do NOT hardcode keys.
+groq_key = os.environ.get("GROQ_API_KEY")
+try:
+    # Streamlit secrets support (optional)
+    if not groq_key and hasattr(st, "secrets"):
+        groq_key = st.secrets.get("GROQ_API_KEY")
+except Exception:
+    pass
+
+if groq_key:
+    client = Groq(api_key=groq_key)
+else:
+    client = None
+    st.warning("Groq API key not found — AI features disabled. Set GROQ_API_KEY in environment or Streamlit secrets.")
 
 st.set_page_config(page_title="GeoAI Hydro Distributed", page_icon="🌍", layout="wide")
 st.title("🌍 GeoAI Regional Analysis Platform")
@@ -530,29 +543,37 @@ if region_active and region_geom is not None:
                 # AI interpretation
                 st.markdown("---")
                 if st.button("🚀 Generate AI Spatial Climate Analysis"):
-                    with st.spinner("The model is analyzing environmental dynamics..."):
-                        prompt = (
-                            f"Analyze these trend data for {selected_variable}:\n"
-                            f"{df_comparison.to_string(index=False)}\n\n"
-                            f"As a senior hydrology engineer in Morocco, provide a concise brief: "
-                            f"1. Diagnosis of the interannual trend for the area (max 2 sentences). "
-                            f"2. Note on spatial heterogeneity of observed water stress (1 sentence). "
-                            f"3. Infrastructure or local irrigation adaptation recommendation (1 sentence)."
-                        )
-                        chat_completion = client.chat.completions.create(
-                            model="llama-3.1-8b-instant",
-                            messages=[
-                                {"role": "system", "content": "You are a senior expert in Moroccan hydrology and remote sensing. Style: concise, technical."},
-                                {"role": "user", "content": prompt}
-                            ],
-                        )
-                        st.subheader("📋 GeoAI Strategic Report")
-                        message_content = ""
-                        if chat_completion and getattr(chat_completion, "choices", None):
-                            first_choice = chat_completion.choices[0]
-                            if getattr(first_choice, "message", None):
-                                message_content = first_choice.message.content or ""
-                        st.success(message_content or "No response was returned by the model.")
+                    if client is None:
+                        st.error("Groq API key not configured. AI features are disabled.")
+                    else:
+                        with st.spinner("The model is analyzing environmental dynamics..."):
+                            prompt = (
+                                f"Analyze these trend data for {selected_variable}:\n"
+                                f"{df_comparison.to_string(index=False)}\n\n"
+                                f"As a senior hydrology engineer in Morocco, provide a concise brief: "
+                                f"1. Diagnosis of the interannual trend for the area (max 2 sentences). "
+                                f"2. Note on spatial heterogeneity of observed water stress (1 sentence). "
+                                f"3. Infrastructure or local irrigation adaptation recommendation (1 sentence)."
+                            )
+                            chat_completion = None
+                            try:
+                                chat_completion = client.chat.completions.create(
+                                    model="llama-3.1-8b-instant",
+                                    messages=[
+                                        {"role": "system", "content": "You are a senior expert in Moroccan hydrology and remote sensing. Style: concise, technical."},
+                                        {"role": "user", "content": prompt}
+                                    ],
+                                )
+                            except Exception as e:
+                                st.error(f"Error calling Groq API: {e}")
+
+                            st.subheader("📋 GeoAI Strategic Report")
+                            message_content = ""
+                            if chat_completion and getattr(chat_completion, "choices", None):
+                                first_choice = chat_completion.choices[0]
+                                if getattr(first_choice, "message", None):
+                                    message_content = first_choice.message.content or ""
+                            st.success(message_content or "No response was returned by the model.")
                 # end AI button
             else:
                 st.warning("Insufficient data found for this configuration.")

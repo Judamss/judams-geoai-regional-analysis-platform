@@ -65,4 +65,31 @@ Notes
 - Ensure you do not commit sensitive credentials (service account json, API keys). Add them to `.gitignore`.
 - The app depends on Google Earth Engine — install and authenticate separately.
 
+Groq API Key (secret management)
+
+- Do NOT hardcode your Groq API key in source files. Instead set it in your environment or Streamlit secrets.
+- To set the environment variable on Windows (PowerShell, persistent):
+
+```powershell
+setx GROQ_API_KEY "your_groq_api_key_here"
+```
+
+- To set it for the current PowerShell session only:
+
+```powershell
+$env:GROQ_API_KEY = "your_groq_api_key_here"
+```
+
+- Streamlit alternative: add `GROQ_API_KEY` into `.streamlit/secrets.toml` (do not commit `.streamlit/secrets.toml`).
+
+If you accidentally committed a secret, rotate/revoke it immediately from the Groq dashboard and remove it from your Git history. If the secret was in the most recent commit only, you can:
+
+```powershell
+git add .
+git commit --amend --no-edit
+git push --force origin YOUR_BRANCH
+```
+
+For older commits, use `git filter-repo` or the BFG Repo-Cleaner — follow their docs carefully.
+
 If you want, I can initialize the git repository here and push it to GitHub for you (you'll need to provide a repository URL or grant CLI access). 

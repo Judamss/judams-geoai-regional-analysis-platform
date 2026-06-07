@@ -55,5 +55,8 @@ service_account.json
 credentials.json
 secrets.env
 
+# dotenv
+.env
+
 # Temporary shapefile uploads
 temp_shp/
