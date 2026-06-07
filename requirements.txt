@@ -1,0 +1,7 @@
+streamlit
+earthengine-api
+pandas
+folium
+streamlit-folium
+pyshp
+groq
